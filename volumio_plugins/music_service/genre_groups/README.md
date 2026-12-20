@@ -61,12 +61,14 @@ The mapping is stored at `/data/configuration/music_service/genre_groups/genre-m
 | **Show sub-genres under each main genre** | List the library genres that belong to a main genre | On |
 | **Scan library** | Read the current MPD genre list and show unmapped names | |
 | **Add main genre** | Add an empty main genre. Reopen settings to edit it | |
-| **Export mapping** | Write `genre-map-export.json` in the plugin configuration folder | |
-| **Import mapping** | Replace the mapping with pasted JSON | |
+| **Download mapping** | Download the current mapping as `genre-map.json` | |
+| **Upload mapping** | Open a page with a file picker. The uploaded JSON replaces the mapping | |
 
-Each main genre has its own settings section. Sub-genres are one library genre per line. A compound tag can also belong to other main genres. Those extra main genres are stored in the mapping JSON as `also`. Saving the text field keeps `also` for every name that stays in the list. To change `also`, export the JSON, edit it, and import it again.
+The Volumio settings form cannot receive a file, so download and upload use a small page on the Volumio device. The plugin serves that page on port `3091`, or the next free port up to `3100`. The settings page shows the address. While the plugin is enabled, that page is reachable on the local network.
 
-After adding, removing, or importing, reopen the settings page. Volumio does not redraw the page in place. The sub-genre field is a single text box, so a large edit is easier in the exported JSON.
+Each main genre has its own settings section. Sub-genres are one library genre per line. A compound tag can also belong to other main genres. Those extra main genres are stored in the mapping JSON as `also`. Saving the text field keeps `also` for every name that stays in the list. To change `also`, download the JSON, edit it, and upload it again.
+
+After adding, removing, or uploading, reopen the settings page. Volumio does not redraw the page in place. The sub-genre field is a single text box, so a large edit is easier in the downloaded JSON. An upload larger than 1 MB is rejected.
 
 ## Browse addresses
 

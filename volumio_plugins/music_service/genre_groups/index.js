@@ -9,6 +9,7 @@ const mapping = require('./lib/mapping');
 const uriLib = require('./lib/uri');
 const mpdquery = require('./lib/mpdquery');
 const pages = require('./lib/pages');
+const transfer = require('./lib/transfer');
 
 module.exports = ControllerGenreGroups;
 
@@ -24,6 +25,8 @@ function ControllerGenreGroups(context) {
   this.wrapped = false;
   this.wrapTimer = null;
   this.wrapAttempts = 0;
+  this.transferServer = null;
+  this.transferPort = 0;
 }
 
 function resolve() {
@@ -68,6 +71,9 @@ ControllerGenreGroups.prototype.onStart = function () {
     self.logger.error('[GenreGroups] Initial genre scan failed: ' + err);
   });
   self.scheduleWrap();
+  self.startTransferServer().fail(function (err) {
+    self.logger.error('[GenreGroups] Mapping page failed to start: ' + err);
+  });
   return resolve();
 };
 
@@ -77,7 +83,52 @@ ControllerGenreGroups.prototype.onStop = function () {
     clearTimeout(this.wrapTimer);
     this.wrapTimer = null;
   }
-  return resolve();
+  return this.stopTransferServer();
+};
+
+ControllerGenreGroups.prototype.fromPromise = function (promise) {
+  const defer = libQ.defer();
+  Promise.resolve(promise).then(function (value) {
+    defer.resolve(value);
+  }, function (err) {
+    defer.reject(err);
+  });
+  return defer.promise;
+};
+
+ControllerGenreGroups.prototype.mappingPageBase = function () {
+  if (!this.transferPort) return '';
+  return 'http://' + transfer.lanAddress() + ':' + this.transferPort;
+};
+
+ControllerGenreGroups.prototype.startTransferServer = function () {
+  const self = this;
+  return self.stopTransferServer().then(function () {
+    const server = transfer.createTransferServer({
+      getMap: function () { return self.map; },
+      saveMap: function (map) { self.saveMap(map); },
+      onImported: function () {
+        self.toast('success', 'Mapping imported. Reopen settings to see it.');
+      },
+      onImportFailed: function (message) {
+        self.toast('error', 'Import failed: ' + message);
+      }
+    });
+    self.transferServer = server;
+    return self.fromPromise(server.listen(transfer.DEFAULT_PORT)).then(function (port) {
+      self.transferPort = port;
+      self.logger.info('[GenreGroups] Mapping page listening on port ' + port);
+    });
+  });
+};
+
+ControllerGenreGroups.prototype.stopTransferServer = function () {
+  const self = this;
+  const server = self.transferServer;
+  self.transferServer = null;
+  self.transferPort = 0;
+  if (!server) return resolve();
+  return self.fromPromise(server.close());
 };
 
 ControllerGenreGroups.prototype.getConfigurationFiles = function () {
@@ -402,7 +453,21 @@ ControllerGenreGroups.prototype.getUIConfig = function () {
     uiconf.sections[0].content[1].value = self.showSubgenres();
     const unmapped = mapping.unmappedGenres(self.map, self.libraryGenres);
     uiconf.sections[1].content[0].value = unmapped.length ? unmapped.join('\n') : 'None';
-    uiconf.sections[2].content[0].value = '';
+    const mappingBase = self.mappingPageBase();
+    uiconf.sections.forEach(function (section) {
+      if (section.id !== 'section_mapping') return;
+      (section.content || []).forEach(function (item) {
+        if (item.id === 'mappingPage') {
+          item.value = mappingBase ? (mappingBase + '/') : 'Mapping page is not running';
+        }
+        if (item.id === 'downloadMapping' && item.onClick) {
+          item.onClick.url = mappingBase ? (mappingBase + '/genre-map.json') : '';
+        }
+        if (item.id === 'uploadMapping' && item.onClick) {
+          item.onClick.url = mappingBase ? (mappingBase + '/') : '';
+        }
+      });
+    });
 
     (self.map.mains || []).forEach(function (main, index) {
       uiconf.sections.push({
@@ -440,7 +505,7 @@ ControllerGenreGroups.prototype.getUIConfig = function () {
             element: 'input',
             type: 'text',
             label: 'Sub-genres',
-            doc: 'One library genre per line. Extra main genres for a compound tag are kept when the name stays the same. Edit those in the exported JSON.',
+            doc: 'One library genre per line. Extra main genres for a compound tag are kept when the name stays the same. Edit those in the downloaded JSON.',
             value: mapping.formatSubgenreLines(main.subgenres)
           },
           {
@@ -539,26 +604,3 @@ ControllerGenreGroups.prototype.scanLibrary = function () {
   return defer.promise;
 };
 
-ControllerGenreGroups.prototype.exportMapping = function () {
-  const exportPath = path.join(this.getConfigDir(), 'genre-map-export.json');
-  try {
-    fs.mkdirSync(path.dirname(exportPath), { recursive: true });
-    fs.writeFileSync(exportPath, JSON.stringify(this.map, null, 2) + '\n');
-    this.toast('success', 'Exported to ' + exportPath);
-  } catch (err) {
-    this.toast('error', 'Export failed');
-  }
-  return libQ.resolve();
-};
-
-ControllerGenreGroups.prototype.importMapping = function (data) {
-  try {
-    const parsed = JSON.parse(String((data && data.importJson) || ''));
-    mapping.validateMap(parsed);
-    this.saveMap(parsed);
-    this.toast('success', 'Mapping imported. Reopen settings to see it.');
-  } catch (err) {
-    this.toast('error', 'Import failed: ' + err.message);
-  }
-  return libQ.resolve();
-};

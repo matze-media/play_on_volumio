@@ -71,42 +71,42 @@
             "method": "addMainGenre",
             "data": {}
           }
-        },
-        {
-          "id": "exportMapping",
-          "element": "button",
-          "label": "Export mapping",
-          "onClick": {
-            "type": "controller",
-            "endpoint": "music_service/genre_groups",
-            "method": "exportMapping",
-            "data": {}
-          }
         }
       ]
     },
     {
-      "id": "section_import",
+      "id": "section_mapping",
       "element": "section",
-      "label": "Import mapping",
-      "icon": "fa-upload",
-      "onSave": {
-        "type": "controller",
-        "endpoint": "music_service/genre_groups",
-        "method": "importMapping"
-      },
-      "saveButton": {
-        "label": "Import",
-        "data": ["importJson"]
-      },
+      "label": "Mapping file",
+      "icon": "fa-download",
+      "description": "Download the current mapping, or upload a JSON file to replace it.",
       "content": [
         {
-          "id": "importJson",
+          "id": "mappingPage",
           "element": "input",
           "type": "text",
-          "label": "Mapping JSON",
-          "doc": "Paste an exported genre map. Other stays reserved for unmapped genres.",
-          "value": ""
+          "label": "Mapping page",
+          "doc": "Open this address if the buttons do not reach the Volumio device.",
+          "value": "",
+          "readonly": true
+        },
+        {
+          "id": "downloadMapping",
+          "element": "button",
+          "label": "Download mapping",
+          "onClick": {
+            "type": "openUrl",
+            "url": ""
+          }
+        },
+        {
+          "id": "uploadMapping",
+          "element": "button",
+          "label": "Upload mapping",
+          "onClick": {
+            "type": "openUrl",
+            "url": ""
+          }
         }
       ]
     }

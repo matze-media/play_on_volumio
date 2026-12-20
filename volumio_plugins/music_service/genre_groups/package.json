@@ -1,6 +1,6 @@
 {
   "name": "genre_groups",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Group hundreds of library genres under configurable main genres for browse, play, and search.",
   "main": "index.js",
   "scripts": {
@@ -15,7 +15,7 @@
     "architectures": ["amd64", "armhf", "arm"],
     "os": ["buster", "bullseye", "bookworm"],
     "details": "Maps library genres to main genres. Browsing or searching a main genre also finds its sub-genres.",
-    "changelog": "1.0.0 Group library genres under main genres for the Genres view, genre playback, and search."
+    "changelog": "1.0.1 Download and upload the genre mapping as a JSON file.\n1.0.0 Group library genres under main genres for the Genres view, genre playback, and search."
   },
   "engines": {
     "node": ">=14",
