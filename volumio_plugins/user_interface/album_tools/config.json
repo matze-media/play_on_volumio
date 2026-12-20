@@ -1,4 +1,8 @@
 {
+  "similarSource": {
+    "type": "string",
+    "value": "lastfm"
+  },
   "lastfmApiKey": {
     "type": "string",
     "value": ""

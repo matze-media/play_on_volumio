@@ -28,6 +28,8 @@ function resolve() {
 const PRIOR_PLAYS = 100;
 const LASTFM_INFO_CACHE_MS = 12 * 60 * 60 * 1000;
 const LASTFM_TRACK_CONCURRENCY = 3;
+const ALBUM_TOOLS_UA = 'VolumioAlbumTools/1.5.0 (https://volumio.org)';
+const LISTENBRAINZ_SIMILAR_ALGORITHM = 'session_based_days_7500_session_300_contribution_5_threshold_10_limit_100_filter_True_skip_30';
 
 function asBool(value, fallback) {
   if (value === undefined || value === null || value === '') return fallback;
@@ -37,6 +39,134 @@ function asBool(value, fallback) {
   if (text === 'true' || text === '1' || text === 'on') return true;
   if (text === 'false' || text === '0' || text === 'off') return false;
   return fallback;
+}
+
+function normalizeSimilarSource(value) {
+  let v = value;
+  if (v && typeof v === 'object' && 'value' in v) v = v.value;
+  if (v && typeof v === 'object' && 'value' in v) v = v.value;
+  const text = String(v || '').trim().toLowerCase();
+  if (text === 'deezer' || text === 'listenbrainz') return text;
+  return 'lastfm';
+}
+
+function normalizeArtistName(name) {
+  return String(name || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function pickDeezerArtist(results, artist) {
+  const want = normalizeArtistName(artist);
+  const list = results && Array.isArray(results.data) ? results.data : [];
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] && normalizeArtistName(list[i].name) === want) return list[i];
+  }
+  return list[0] || null;
+}
+
+function escapeLucenePhrase(value) {
+  return String(value || '').replace(/[\\"]/g, '\\$&');
+}
+
+function pickMusicBrainzArtist(results, artist) {
+  const want = normalizeArtistName(artist);
+  const list = results && Array.isArray(results.artists) ? results.artists : [];
+  let exact = null;
+  for (let i = 0; i < list.length; i++) {
+    const row = list[i];
+    if (!row || !row.id || normalizeArtistName(row.name) !== want) continue;
+    if (!exact || (row.score || 0) > (exact.score || 0)) exact = row;
+  }
+  if (exact) return exact;
+  return list[0] && list[0].id ? list[0] : null;
+}
+
+function listenBrainzMatchList(rows, artist, seedMbid, limit) {
+  const want = normalizeArtistName(artist);
+  const seed = String(seedMbid || '').toLowerCase();
+  const seen = {};
+  const ranked = [];
+  (rows || []).forEach(function (row) {
+    const name = row && row.name ? String(row.name).trim() : '';
+    const mbid = row && row.artist_mbid ? String(row.artist_mbid).toLowerCase() : '';
+    if (!name || seen[name]) return;
+    if ((mbid && mbid === seed) || normalizeArtistName(name) === want) return;
+    const score = row.score != null ? parseFloat(row.score) : null;
+    if (score != null && !Number.isFinite(score)) return;
+    seen[name] = true;
+    ranked.push({ name: name, score: Number.isFinite(score) ? score : null });
+  });
+  ranked.sort(function (a, b) {
+    return (b.score == null ? -1 : b.score) - (a.score == null ? -1 : a.score);
+  });
+  const capped = ranked.slice(0, limit);
+  let max = 0;
+  capped.forEach(function (row) {
+    if (row.score != null && row.score > max) max = row.score;
+  });
+  return capped.map(function (row) {
+    const match = row.score != null && max > 0 ? Math.round(1000 * row.score / max) / 10 : null;
+    return { name: row.name, match: match };
+  });
+}
+
+function httpsGetJson(self, host, urlPath, failureLabel) {
+  return new Promise(function (resolve, reject) {
+    function request(hostname, path, hops) {
+      self.logger.info('[AlbumTools] ' + failureLabel + ' GET https://' + hostname + path);
+      const req = https.get({
+        host: hostname,
+        port: 443,
+        path: path,
+        timeout: 8000,
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': ALBUM_TOOLS_UA
+        }
+      }, function (res) {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && hops < 2) {
+          res.resume();
+          let next;
+          try {
+            next = new URL(res.headers.location, 'https://' + hostname);
+          } catch (e) {
+            reject(new Error(failureLabel + ' API unavailable'));
+            return;
+          }
+          if (next.protocol !== 'https:') {
+            reject(new Error(failureLabel + ' API unavailable'));
+            return;
+          }
+          request(next.hostname, next.pathname + next.search, hops + 1);
+          return;
+        }
+        let body = '';
+        res.on('data', function (chunk) { body += chunk; });
+        res.on('end', function () {
+          if (res.statusCode && res.statusCode >= 400) {
+            reject(new Error(failureLabel + ' API unavailable'));
+            return;
+          }
+          try {
+            resolve(JSON.parse(body));
+          } catch (e) {
+            reject(new Error('Failed to parse ' + failureLabel + ' response'));
+          }
+        });
+      });
+      req.on('error', function () { reject(new Error(failureLabel + ' API unavailable')); });
+      req.on('timeout', function () { req.destroy(new Error(failureLabel + ' API unavailable')); });
+    }
+    request(host, urlPath, 0);
+  });
+}
+
+function contentById(section, id) {
+  const content = section && section.content;
+  if (!content) return null;
+  for (let i = 0; i < content.length; i++) {
+    if (content[i].id === id) return content[i];
+  }
+  return null;
 }
 
 function clampAlbumListeners(value, fallback) {
@@ -834,14 +964,28 @@ ControllerAlbumTools.prototype.getUIConfig = function () {
   )
     .then(function (uiconf) {
       const apiKey = getConfigVal('lastfmApiKey', '') || '';
+      const source = normalizeSimilarSource(getConfigVal('similarSource', 'lastfm'));
       const limit = getConfigVal('similarArtistsLimit', 15) ?? 15;
       const maxSimilar = getConfigVal('maxSimilarAlbums', 50) ?? 50;
       const maxRecent = getConfigVal('maxRecentlyAddedAlbums', 20) ?? 20;
       const popularityEnabled = asBool(getConfigVal('popularityBarEnabled', true), true);
       const minAlbumListeners = clampAlbumListeners(getConfigVal('minAlbumListeners', 50), 50);
-      uiconf.sections[0].content[0].value = apiKey;
-      uiconf.sections[0].content[1].value = limit;
-      uiconf.sections[0].content[2].value = maxSimilar;
+      const similarSection = uiconf.sections[0];
+      const sourceField = contentById(similarSection, 'similarSource');
+      if (sourceField) {
+        const options = sourceField.options || [];
+        let selected = options[0] || { value: 'lastfm', label: 'Last.fm' };
+        for (let i = 0; i < options.length; i++) {
+          if (options[i].value === source) selected = options[i];
+        }
+        sourceField.value = selected;
+      }
+      const keyField = contentById(similarSection, 'lastfmApiKey');
+      if (keyField) keyField.value = apiKey;
+      const limitField = contentById(similarSection, 'similarArtistsLimit');
+      if (limitField) limitField.value = limit;
+      const maxSimilarField = contentById(similarSection, 'maxSimilarAlbums');
+      if (maxSimilarField) maxSimilarField.value = maxSimilar;
       uiconf.sections[1].content[0].value = maxRecent;
       let popularitySection = null;
       for (let i = 0; i < uiconf.sections.length; i++) {
@@ -851,7 +995,8 @@ ControllerAlbumTools.prototype.getUIConfig = function () {
         popularitySection.content[0].value = popularityEnabled;
         popularitySection.content[1].value = minAlbumListeners;
       }
-      self.logger.info('[AlbumTools] getUIConfig: returning lastfmApiKey=' + (apiKey ? '(len=' + apiKey.length + ')' : '(empty)') +
+      self.logger.info('[AlbumTools] getUIConfig: returning similarSource=' + source +
+        ', lastfmApiKey=' + (apiKey ? '(len=' + apiKey.length + ')' : '(empty)') +
         ', similarArtistsLimit=' + limit + ', maxSimilarAlbums=' + maxSimilar + ', maxRecentlyAddedAlbums=' + maxRecent +
         ', popularityBarEnabled=' + popularityEnabled + ', minAlbumListeners=' + minAlbumListeners);
       defer.resolve(uiconf);
@@ -901,6 +1046,7 @@ ControllerAlbumTools.prototype.updateConfig = function (data) {
   };
 
   const d = data.section_similar_albums || data.section_api || data;
+  const sourceRaw = d.similarSource;
   const apiKey = getVal(d.lastfmApiKey);
   const limit = getVal(d.similarArtistsLimit);
   const maxSimilar = getVal(d.maxSimilarAlbums);
@@ -910,7 +1056,8 @@ ControllerAlbumTools.prototype.updateConfig = function (data) {
   const popularityEnabled = getVal(d3.popularityBarEnabled);
   const minAlbumListeners = getVal(d3.minAlbumListeners);
 
-  self.logger.info('[AlbumTools] updateConfig: extracted lastfmApiKey=' + (apiKey !== undefined ? '(set)' : '(none)') +
+  self.logger.info('[AlbumTools] updateConfig: extracted similarSource=' + (sourceRaw !== undefined ? normalizeSimilarSource(sourceRaw) : '(none)') +
+    ', lastfmApiKey=' + (apiKey !== undefined ? '(set)' : '(none)') +
     ', similarArtistsLimit=' + (limit !== undefined ? limit : '(none)') +
     ', maxSimilarAlbums=' + (maxSimilar !== undefined ? maxSimilar : '(none)') +
     ', maxRecentlyAddedAlbums=' + (maxRecent !== undefined ? maxRecent : '(none)') +
@@ -932,6 +1079,12 @@ ControllerAlbumTools.prototype.updateConfig = function (data) {
       return (e && typeof e === 'object' && 'value' in e) ? e.value : undefined;
     };
     const toWrite = {
+      similarSource: {
+        type: 'string',
+        value: sourceRaw !== undefined
+          ? normalizeSimilarSource(sourceRaw)
+          : normalizeSimilarSource(getCurrentVal('similarSource'))
+      },
       lastfmApiKey: { type: 'string', value: apiKey !== undefined ? String(apiKey || '') : (getCurrentVal('lastfmApiKey') ?? '') },
       similarArtistsLimit: { type: 'number', value: limit !== undefined ? Math.max(5, Math.min(50, parseInt(limit, 10) || 15)) : (getCurrentVal('similarArtistsLimit') ?? 15) },
       maxSimilarAlbums: { type: 'number', value: maxSimilar !== undefined ? Math.max(1, Math.min(200, parseInt(maxSimilar, 10) || 50)) : (getCurrentVal('maxSimilarAlbums') ?? 50) },
@@ -973,7 +1126,8 @@ ControllerAlbumTools.prototype.updateConfig = function (data) {
         ', maxRecentlyAddedAlbums(verify)=' + writtenMax);
     }
     self.config.loadFile(configPath);
-    self.logger.info('[AlbumTools] updateConfig: toWrite lastfmApiKey=' + (toWrite.lastfmApiKey.value ? '(len=' + toWrite.lastfmApiKey.value.length + ')' : '(empty)') +
+    self.logger.info('[AlbumTools] updateConfig: toWrite similarSource=' + toWrite.similarSource.value +
+      ', lastfmApiKey=' + (toWrite.lastfmApiKey.value ? '(len=' + toWrite.lastfmApiKey.value.length + ')' : '(empty)') +
       ', similarArtistsLimit=' + toWrite.similarArtistsLimit.value + ', maxSimilarAlbums=' + toWrite.maxSimilarAlbums.value +
       ', maxRecentlyAddedAlbums=' + toWrite.maxRecentlyAddedAlbums.value +
       ', popularityBarEnabled=' + toWrite.popularityBarEnabled.value +
@@ -993,7 +1147,7 @@ ControllerAlbumTools.prototype.updateConfig = function (data) {
 };
 
 // -----------------------------------------------------------------------------
-// Similar Albums (uses executeBrowseSource, artist.getSimilar + track.getSimilar)
+// Similar Albums (Last.fm, ListenBrainz, or Deezer, then the MPD library)
 // -----------------------------------------------------------------------------
 
 ControllerAlbumTools.prototype.getSimilarAlbums = function (data) {
@@ -1009,8 +1163,9 @@ ControllerAlbumTools.prototype.getSimilarAlbums = function (data) {
     self.logger.info('[AlbumTools] loadFile error: ' + e.message);
   }
 
+  const source = normalizeSimilarSource(self.getConfigValue('similarSource', 'lastfm'));
   const apiKey = (self.getConfigValue('lastfmApiKey', '') || '').trim();
-  if (!apiKey || apiKey === '') {
+  if (source === 'lastfm' && !apiKey) {
     return Promise.reject('Last.fm API key not configured');
   }
 
@@ -1019,7 +1174,7 @@ ControllerAlbumTools.prototype.getSimilarAlbums = function (data) {
   const track = state && state.title ? state.title.trim() : '';
   const album = state && state.album ? state.album.trim() : '';
 
-  self.logger.info('[AlbumTools] Similar albums: artist="' + (artist || '') + '", track="' + (track || '') + '", album="' + (album || '') + '"');
+  self.logger.info('[AlbumTools] Similar albums: source=' + source + ', artist="' + (artist || '') + '", track="' + (track || '') + '", album="' + (album || '') + '"');
   if (!artist) {
     return Promise.reject('No track playing or missing artist');
   }
@@ -1032,55 +1187,25 @@ ControllerAlbumTools.prototype.getSimilarAlbums = function (data) {
   const similarArtistsLimit = Math.max(5, Math.min(50, parseInt(self.getConfigValue('similarArtistsLimit', 15), 10) || 15));
   const maxAlbums = Math.max(1, Math.min(200, parseInt(self.getConfigValue('maxSimilarAlbums', 50), 10) || 50));
 
-  const artistPromise = self.callLastFmSimilarArtists(artist, apiKey, similarArtistsLimit);
-  const trackPromise = track
-    ? self.callLastFmSimilarTracks(artist, track, apiKey, similarArtistsLimit)
-    : Promise.resolve([]);
+  let similarPromise;
+  if (source === 'deezer') {
+    similarPromise = self.callDeezerSimilarArtists(artist, similarArtistsLimit);
+  } else if (source === 'listenbrainz') {
+    similarPromise = self.callListenBrainzSimilarArtists(artist, similarArtistsLimit);
+  } else {
+    similarPromise = self.callLastFmSimilarArtists(artist, apiKey, similarArtistsLimit).then(function (artistList) {
+      const trackPromise = track
+        ? self.callLastFmSimilarTracks(artist, track, apiKey, similarArtistsLimit)
+        : Promise.resolve([]);
+      return trackPromise.then(function (trackArtistList) {
+        return self.combineSimilarArtists(artistList, trackArtistList);
+      });
+    });
+  }
 
-  return Promise.all([artistPromise, trackPromise])
-    .then(function (results) {
-      const artistList = results[0] || [];
-      const trackArtistList = results[1] || [];
-      const seen = {};
-      const combined = [];
-      artistList.forEach(function (a) {
-        const n = typeof a === 'object' ? a.name : a;
-        const m = typeof a === 'object' && a.match != null ? (parseFloat(a.match) <= 1 ? parseFloat(a.match) * 100 : parseFloat(a.match)) : null;
-        if (n && !seen[n]) {
-          seen[n] = true;
-          combined.push({ name: n, match: m });
-        }
-      });
-      trackArtistList.forEach(function (a) {
-        const n = typeof a === 'object' ? a.name : a;
-        const m = typeof a === 'object' && a.match != null ? (parseFloat(a.match) <= 1 ? parseFloat(a.match) * 100 : parseFloat(a.match)) : null;
-        if (!n) return;
-        if (!seen[n]) {
-          seen[n] = true;
-          combined.push({ name: n, match: m });
-        } else {
-          const idx = combined.findIndex(function (x) { return x.name === n; });
-          if (idx >= 0 && m != null && (combined[idx].match == null || m > combined[idx].match)) {
-            combined[idx].match = m;
-          }
-        }
-      });
-      self.logger.info('[AlbumTools] Last.fm results: artist.getSimilar=' + artistList.length + ', track.getSimilar=' + trackArtistList.length + ', combined=' + combined.length);
-      if (combined.length === 0) {
-        return { currentArtist: artist, currentAlbum: album || null, albums: [], matchRate: 0 };
-      }
-      return self.collectLocalAlbumsForArtists(combined, maxAlbums)
-        .then(function (data) {
-          const matchRate = data.totalSimilarArtists > 0
-            ? Math.round(100 * data.artistsWithAlbums / data.totalSimilarArtists)
-            : 0;
-          return {
-            currentArtist: artist,
-            currentAlbum: album || null,
-            albums: data.albums,
-            matchRate: matchRate
-          };
-        });
+  return similarPromise
+    .then(function (combined) {
+      return self.albumsFromSimilarArtists(artist, album, combined || [], maxAlbums);
     })
     .then(function (result) {
       self.logger.info('[AlbumTools] Similar albums: ' + (result.albums ? result.albums.length : 0) + ' albums');
@@ -1089,6 +1214,57 @@ ControllerAlbumTools.prototype.getSimilarAlbums = function (data) {
     .catch(function (err) {
       self.logger.error('[AlbumTools] Similar albums error: ' + err);
       throw err;
+    });
+};
+
+ControllerAlbumTools.prototype.combineSimilarArtists = function (artistList, trackArtistList) {
+  const self = this;
+  const artists = artistList || [];
+  const tracks = trackArtistList || [];
+  const seen = {};
+  const combined = [];
+  artists.forEach(function (a) {
+    const n = typeof a === 'object' ? a.name : a;
+    const m = typeof a === 'object' && a.match != null ? (parseFloat(a.match) <= 1 ? parseFloat(a.match) * 100 : parseFloat(a.match)) : null;
+    if (n && !seen[n]) {
+      seen[n] = true;
+      combined.push({ name: n, match: m });
+    }
+  });
+  tracks.forEach(function (a) {
+    const n = typeof a === 'object' ? a.name : a;
+    const m = typeof a === 'object' && a.match != null ? (parseFloat(a.match) <= 1 ? parseFloat(a.match) * 100 : parseFloat(a.match)) : null;
+    if (!n) return;
+    if (!seen[n]) {
+      seen[n] = true;
+      combined.push({ name: n, match: m });
+    } else {
+      const idx = combined.findIndex(function (x) { return x.name === n; });
+      if (idx >= 0 && m != null && (combined[idx].match == null || m > combined[idx].match)) {
+        combined[idx].match = m;
+      }
+    }
+  });
+  self.logger.info('[AlbumTools] Last.fm results: artist.getSimilar=' + artists.length + ', track.getSimilar=' + tracks.length + ', combined=' + combined.length);
+  return combined;
+};
+
+ControllerAlbumTools.prototype.albumsFromSimilarArtists = function (artist, album, combined, maxAlbums) {
+  const self = this;
+  if (!combined.length) {
+    return Promise.resolve({ currentArtist: artist, currentAlbum: album || null, albums: [], matchRate: 0 });
+  }
+  return self.collectLocalAlbumsForArtists(combined, maxAlbums)
+    .then(function (found) {
+      const matchRate = found.totalSimilarArtists > 0
+        ? Math.round(100 * found.artistsWithAlbums / found.totalSimilarArtists)
+        : 0;
+      return {
+        currentArtist: artist,
+        currentAlbum: album || null,
+        albums: found.albums,
+        matchRate: matchRate
+      };
     });
 };
 
@@ -1193,6 +1369,100 @@ ControllerAlbumTools.prototype.callLastFmSimilarArtists = function (artist, apiK
       self.logger.error('[AlbumTools] Last.fm request failed: ' + (err && err.message));
       reject('Last.fm API unavailable');
     });
+  });
+};
+
+ControllerAlbumTools.prototype.deezerGet = function (urlPath) {
+  const self = this;
+  return new Promise(function (resolve, reject) {
+    self.logger.info('[AlbumTools] Deezer GET ' + urlPath);
+    const req = https.get({
+      host: 'api.deezer.com',
+      port: 443,
+      path: urlPath,
+      timeout: 8000,
+      headers: { Accept: 'application/json', 'User-Agent': 'VolumioAlbumTools/1.4.0' }
+    }, function (res) {
+      let body = '';
+      res.on('data', function (chunk) { body += chunk; });
+      res.on('end', function () {
+        if (res.statusCode && res.statusCode >= 400) {
+          reject(new Error('Deezer API unavailable'));
+          return;
+        }
+        try {
+          const json = JSON.parse(body);
+          if (json.error) {
+            const message = json.error.message || json.error.type || 'Deezer API error';
+            reject(new Error('Deezer API error: ' + message));
+            return;
+          }
+          resolve(json);
+        } catch (e) {
+          reject(new Error('Failed to parse Deezer response'));
+        }
+      });
+    });
+    req.on('error', function () { reject(new Error('Deezer API unavailable')); });
+    req.on('timeout', function () { req.destroy(new Error('Deezer API unavailable')); });
+  });
+};
+
+ControllerAlbumTools.prototype.callDeezerSimilarArtists = function (artist, limit) {
+  const self = this;
+  const capped = Math.max(5, Math.min(50, parseInt(limit, 10) || 15));
+  const searchPath = '/search/artist?q=' + encodeURIComponent(artist) + '&limit=10';
+  return self.deezerGet(searchPath).then(function (json) {
+    const picked = pickDeezerArtist(json, artist);
+    if (!picked || picked.id == null || picked.id === '') {
+      throw new Error('No Deezer artist found for "' + artist + '"');
+    }
+    self.logger.info('[AlbumTools] Deezer artist "' + artist + '" -> id=' + picked.id + ' name="' + (picked.name || '') + '"');
+    return self.deezerGet('/artist/' + encodeURIComponent(picked.id) + '/related?limit=' + capped);
+  }).then(function (json) {
+    const rows = json && Array.isArray(json.data) ? json.data : [];
+    const want = normalizeArtistName(artist);
+    const seen = {};
+    const list = [];
+    rows.forEach(function (row) {
+      const name = row && row.name ? String(row.name).trim() : '';
+      if (!name || seen[name]) return;
+      if (normalizeArtistName(name) === want) return;
+      seen[name] = true;
+      list.push({ name: name, match: null });
+    });
+    self.logger.info('[AlbumTools] Deezer related artists=' + list.length);
+    return list;
+  }).catch(function (err) {
+    const message = err && err.message ? err.message : 'Deezer API unavailable';
+    throw message;
+  });
+};
+
+ControllerAlbumTools.prototype.callListenBrainzSimilarArtists = function (artist, limit) {
+  const self = this;
+  const capped = Math.max(5, Math.min(50, parseInt(limit, 10) || 15));
+  const query = 'artist:"' + escapeLucenePhrase(artist) + '"';
+  const searchPath = '/ws/2/artist/?query=' + encodeURIComponent(query) + '&fmt=json&limit=5';
+  return httpsGetJson(self, 'musicbrainz.org', searchPath, 'MusicBrainz').then(function (json) {
+    const picked = pickMusicBrainzArtist(json, artist);
+    if (!picked) {
+      throw new Error('No MusicBrainz artist found for "' + artist + '"');
+    }
+    self.logger.info('[AlbumTools] MusicBrainz artist "' + artist + '" -> mbid=' + picked.id + ' name="' + (picked.name || '') + '"');
+    const similarPath = '/similar-artists/json?artist_mbids=' + encodeURIComponent(picked.id) +
+      '&algorithm=' + encodeURIComponent(LISTENBRAINZ_SIMILAR_ALGORITHM);
+    return httpsGetJson(self, 'labs.api.listenbrainz.org', similarPath, 'ListenBrainz').then(function (rows) {
+      if (!Array.isArray(rows)) {
+        const message = rows && (rows.message || rows.error);
+        throw new Error(message ? ('ListenBrainz API error: ' + message) : 'Failed to parse ListenBrainz response');
+      }
+      const list = listenBrainzMatchList(rows, artist, picked.id, capped);
+      self.logger.info('[AlbumTools] ListenBrainz similar artists=' + list.length);
+      return list;
+    });
+  }).catch(function (err) {
+    throw err && err.message ? err.message : 'ListenBrainz API unavailable';
   });
 };
 

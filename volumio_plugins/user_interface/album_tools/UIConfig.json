@@ -15,15 +15,39 @@
       },
       "saveButton": {
         "label": "Save",
-        "data": ["lastfmApiKey", "similarArtistsLimit", "maxSimilarAlbums"]
+        "data": ["similarSource", "lastfmApiKey", "similarArtistsLimit", "maxSimilarAlbums"]
       },
       "content": [
+        {
+          "id": "similarSource",
+          "element": "select",
+          "label": "Similar albums source",
+          "doc": "Last.fm uses artist and track similarity and needs the API key below. ListenBrainz uses listening-session similarity and needs no key. Deezer uses related artists and needs no key. All three return albums from your library.",
+          "value": {
+            "value": "lastfm",
+            "label": "Last.fm"
+          },
+          "options": [
+            {
+              "value": "lastfm",
+              "label": "Last.fm"
+            },
+            {
+              "value": "listenbrainz",
+              "label": "ListenBrainz"
+            },
+            {
+              "value": "deezer",
+              "label": "Deezer"
+            }
+          ]
+        },
         {
           "id": "lastfmApiKey",
           "type": "text",
           "element": "input",
           "label": "Last.fm API Key",
-          "doc": "Required for similar artist lookups. Get a free key at https://www.last.fm/api/account/create",
+          "doc": "Required when the source is Last.fm, and for popularity bars and playback info. Last.fm read methods need Pro on the account that owns this key. Create a key at https://www.last.fm/api/account/create",
           "value": ""
         },
         {
@@ -31,7 +55,7 @@
           "type": "number",
           "element": "input",
           "label": "Similar artists limit",
-          "doc": "Max similar artists from Last.fm (5-50)",
+          "doc": "How many similar artists to request (5-50). Last.fm also adds artists from similar tracks. ListenBrainz keeps the highest scores.",
           "value": 15
         },
         {

@@ -79,7 +79,9 @@ Requires plugin **enabled** under Plugins → User Interface → Album Tools.
 
 | Endpoint query | When it works | Response shape |
 |----------------|---------------|----------------|
-| `similar_albums` | Track **currently playing** with artist; not webradio/airplay | `{ success, data: { currentArtist, currentAlbum, albums[], matchRate } }` |
+| `similar_albums` | Track **currently playing** with artist; not webradio/airplay. Source is plugin setting `similarSource` (`lastfm` default, `listenbrainz`, or `deezer`) | `{ success, data: { currentArtist, currentAlbum, albums[], matchRate } }` |
+
+`similar_albums` keeps the same result for every source: similar artists, then albums from the MPD library. Last.fm calls `artist.getSimilar` and `track.getSimilar` and needs the configured key; those read methods need Last.fm Pro on the key owner. A missing key rejects with `"Last.fm API key not configured"` only when the source is Last.fm. ListenBrainz looks the artist up with `GET https://musicbrainz.org/ws/2/artist/?query=artist:"…"&fmt=json` (User-Agent required), then `GET https://labs.api.listenbrainz.org/similar-artists/json` with algorithm `session_based_days_7500_session_300_contribution_5_threshold_10_limit_100_filter_True_skip_30`. Keep the highest scores, drop the seed artist, and scale `match` so the top artist is 100. Deezer calls public `GET /search/artist` and `GET /artist/{id}/related` with no key, in related-artist order, and omits `match` because Deezer has no score. `matchRate` is the share of those artists that had a local album.
 | `recently_added_albums` | MPD library; no playback required | `{ success, data: { albums[] } }` |
 | `album_popularity` (POST) | Plugin 1.3.1+, Last.fm key, switch on, album listeners at or above the minimum | `{ success, data: { enabled, artist, album, albumListeners, tracks[] } }` |
 | `playback_info` (POST) | Plugin 1.3.2+, Last.fm key. Called only when the playback info icon is clicked | `{ success, data: { artist: { name, text }, album: { name, text }, track: { name, text } } }` |

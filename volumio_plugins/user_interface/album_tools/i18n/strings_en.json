@@ -1,5 +1,6 @@
 {
   "SIMILAR_ALBUMS": "Similar Albums",
+  "similarSource": "Similar albums source",
   "lastfmApiKey": "Last.fm API Key",
   "similarArtistsLimit": "Similar artists limit",
   "maxSimilarAlbums": "Max similar albums to return",

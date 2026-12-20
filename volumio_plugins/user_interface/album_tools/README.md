@@ -4,7 +4,7 @@ Volumio plugin for **Similar Albums**, **Recently Added Albums**, album populari
 
 ## Features
 
-- **Similar Albums** – Uses Last.fm API to find similar artists/tracks, returns only albums in your MPD library
+- **Similar Albums** – Finds similar artists with Last.fm, ListenBrainz, or Deezer, then returns only albums in your MPD library
 - **Recently Added Albums** – Returns albums from MPD library ordered by add date (MPD 0.24+)
 - **Album popularity** – Scores the tracks of one album from Last.fm play counts. The Chrome extension draws those scores on `/queue` and on an album's track list at `/browse`.
 - **Playback info** – Returns the Last.fm artist biography, album wiki, and track wiki for the track that is playing. The extension asks for this only when the info icon on `/playback` is clicked.
@@ -13,7 +13,7 @@ Volumio plugin for **Similar Albums**, **Recently Added Albums**, album populari
 
 - Volumio 3 with MPD music library
 - SSH access to your Volumio device
-- [Last.fm API key](https://www.last.fm/api/account/create) (free) – for Similar Albums, album popularity, and playback info. The shared secret is not used.
+- [Last.fm API key](https://www.last.fm/api/account/create) – required when Similar Albums uses Last.fm, and for album popularity and playback info. Last.fm read methods need Pro on the account that owns the key. The shared secret is not used. ListenBrainz and Deezer Similar Albums need no key.
 
 ## Installation
 
@@ -94,7 +94,7 @@ Expected output: `Plugin succesfully refreshed`.
 ### Step 6 — Enable and configure
 
 1. Open Volumio Web UI → **Plugins** → **User Interface** → **Album Tools** → **Enable**
-2. Open settings (cog) → enter your [Last.fm API key](https://www.last.fm/api/account/create) → **Save**
+2. Open settings (cog) → under Similar Albums choose **Last.fm**, **ListenBrainz**, or **Deezer**. Last.fm still needs your [API key](https://www.last.fm/api/account/create). → **Save**
 
 Config is stored at `/data/configuration/user_interface/album_tools/config.json`.
 
@@ -139,8 +139,9 @@ This creates the target folder automatically. Follow the on-screen prompts for t
 
 | Setting | Description | Default |
 |---------|-------------|---------|
-| **Last.fm API Key** | Required for Similar Albums | — |
-| **Similar artists limit** | Max similar artists from Last.fm | 15 |
+| **Similar albums source** | Last.fm (artist and track similarity), ListenBrainz (listening-session similarity), or Deezer (related artists). All three return albums from the MPD library | Last.fm |
+| **Last.fm API Key** | Required for Last.fm Similar Albums, popularity bars, and playback info | — |
+| **Similar artists limit** | How many similar artists to request. Last.fm also adds artists from similar tracks | 15 |
 | **Max similar albums to return** | Max albums in similar_albums response | 50 |
 | **Max recently added albums** | Max albums in recently_added_albums response | 20 |
 | **Show Last.fm popularity bars** | Draw a listener bar on each track in the queue and on a browse album | On |
@@ -158,7 +159,7 @@ The plugin must be **enabled** for these endpoints to work.
 GET /api/v1/pluginEndpoint?endpoint=similar_albums
 ```
 
-Requires a track to be playing. Returns albums from similar artists that exist in your MPD library.
+Requires a track to be playing. Uses the source chosen in plugin settings. Last.fm calls `artist.getSimilar` and `track.getSimilar`. ListenBrainz looks the artist up on MusicBrainz, then calls the ListenBrainz similar-artists dataset and keeps the highest scores. Deezer searches the artist, then calls `artist/{id}/related`. ListenBrainz and Deezer need no API key. All three return albums from those artists that exist in your MPD library. Deezer does not supply a similarity score, so album cards from Deezer have no match percentage. ListenBrainz scores are scaled so the closest artist is 100. `matchRate` is still the share of similar artists that had a local album.
 
 **Example:** `curl "http://localhost:3000/api/v1/pluginEndpoint?endpoint=similar_albums"`
 
