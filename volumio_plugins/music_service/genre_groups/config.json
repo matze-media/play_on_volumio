@@ -1,0 +1,10 @@
+{
+  "groupingEnabled": {
+    "type": "boolean",
+    "value": true
+  },
+  "showSubgenres": {
+    "type": "boolean",
+    "value": true
+  }
+}

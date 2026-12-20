@@ -1,0 +1,882 @@
+{
+  "version": 1,
+  "mains": [
+    {
+      "name": "Hip Hop",
+      "subgenres": [
+        {
+          "name": "Alternative Hip-Hop"
+        },
+        {
+          "name": "Conscious"
+        },
+        {
+          "name": "Freestyles Battles"
+        },
+        {
+          "name": "Gangsta"
+        },
+        {
+          "name": "General Hip Hop"
+        },
+        {
+          "name": "Hip Hop"
+        },
+        {
+          "name": "Hip Hop/rap"
+        },
+        {
+          "name": "Hip-Hop"
+        },
+        {
+          "name": "Hip-Hop, Rap"
+        },
+        {
+          "name": "Hip-Hop/Rap"
+        },
+        {
+          "name": "Hip-Hop/rap"
+        },
+        {
+          "name": "Indie, Experimental Hip-Hop"
+        },
+        {
+          "name": "Midwest Hip-Hop"
+        },
+        {
+          "name": "Pop Rap"
+        },
+        {
+          "name": "Rap"
+        },
+        {
+          "name": "Rap & Hip-Hop"
+        },
+        {
+          "name": "Rap Et Hip Hop"
+        },
+        {
+          "name": "Rap/Hip Hop"
+        },
+        {
+          "name": "Rap/Hip-Hop"
+        },
+        {
+          "name": "hip Hop"
+        },
+        {
+          "name": "hip-Hop"
+        },
+        {
+          "name": "Хип-хоп"
+        },
+        {
+          "name": "Хип-хоп/рэп"
+        },
+        {
+          "name": "Hip-Hop, R&B",
+          "also": [
+            "R&B, Soul & Funk"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "R&B, Soul & Funk",
+      "subgenres": [
+        {
+          "name": "Contemporary R&B"
+        },
+        {
+          "name": "Funk"
+        },
+        {
+          "name": "General R&b"
+        },
+        {
+          "name": "Nu Soul"
+        },
+        {
+          "name": "Pop/funk"
+        },
+        {
+          "name": "R&B"
+        },
+        {
+          "name": "R&B, Soul"
+        },
+        {
+          "name": "R&B/Soul"
+        },
+        {
+          "name": "R&b"
+        },
+        {
+          "name": "Rhythm & Blues"
+        },
+        {
+          "name": "Rnb/swing"
+        },
+        {
+          "name": "Soul"
+        },
+        {
+          "name": "Soul & Funk"
+        },
+        {
+          "name": "Soul, Funk, R&B"
+        },
+        {
+          "name": "Soul, R&B, Funk"
+        },
+        {
+          "name": "Soulful"
+        },
+        {
+          "name": "soul"
+        },
+        {
+          "name": "Funk/Psychedelic Rock",
+          "also": [
+            "Rock"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rock",
+      "subgenres": [
+        {
+          "name": "Alt. Rock"
+        },
+        {
+          "name": "Alt. Rock/Indie Rock"
+        },
+        {
+          "name": "Alternative Rock"
+        },
+        {
+          "name": "Alternative-Rock"
+        },
+        {
+          "name": "Alternative, Rock, Hard Rock"
+        },
+        {
+          "name": "Britpop"
+        },
+        {
+          "name": "Classic Rock"
+        },
+        {
+          "name": "College Rock"
+        },
+        {
+          "name": "Folk Rock"
+        },
+        {
+          "name": "General Rock"
+        },
+        {
+          "name": "Hard Rock"
+        },
+        {
+          "name": "Indie Rock"
+        },
+        {
+          "name": "Pop Rock"
+        },
+        {
+          "name": "Post-Rock"
+        },
+        {
+          "name": "Progressive Rock"
+        },
+        {
+          "name": "Psychedelic Rock"
+        },
+        {
+          "name": "Rock"
+        },
+        {
+          "name": "Rock & Roll"
+        },
+        {
+          "name": "Rock, Rock & Roll/Rockabilly"
+        },
+        {
+          "name": "Rock/pop"
+        },
+        {
+          "name": "Soft Rock"
+        },
+        {
+          "name": "rock"
+        },
+        {
+          "name": "Pop/rock/electro",
+          "also": [
+            "Rock",
+            "Electronic"
+          ]
+        },
+        {
+          "name": "Rock / Hard Rock / Metal",
+          "also": [
+            "Metal"
+          ]
+        },
+        {
+          "name": "Psychedelic Rock|Ambient|Shoegaze",
+          "also": [
+            "Ambient & Downtempo",
+            "Alternative & Indie"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Punk & Post-Punk",
+      "subgenres": [
+        {
+          "name": "Alternative & Punk"
+        },
+        {
+          "name": "Hardcore"
+        },
+        {
+          "name": "Post Punk, New Wave"
+        },
+        {
+          "name": "Post-Hardcore, Emo"
+        },
+        {
+          "name": "Post-Punk"
+        },
+        {
+          "name": "Punk / New Wave"
+        },
+        {
+          "name": "Punk Rock"
+        },
+        {
+          "name": "Rock, Post Punk, Gothic Rock"
+        }
+      ]
+    },
+    {
+      "name": "Metal",
+      "subgenres": [
+        {
+          "name": "Metal"
+        }
+      ]
+    },
+    {
+      "name": "Alternative & Indie",
+      "subgenres": [
+        {
+          "name": "Alternatif et Indé"
+        },
+        {
+          "name": "Alternatif et Indé, Pop, Rock"
+        },
+        {
+          "name": "Alternatif et Indé, Rock, Pop"
+        },
+        {
+          "name": "Alternativ"
+        },
+        {
+          "name": "Alternative"
+        },
+        {
+          "name": "Alternative & Indie"
+        },
+        {
+          "name": "Alternative Pop Singer-Songwriter"
+        },
+        {
+          "name": "Alternative en Indie"
+        },
+        {
+          "name": "Alternative/Pop"
+        },
+        {
+          "name": "Dream"
+        },
+        {
+          "name": "Indie"
+        },
+        {
+          "name": "Indie Pop"
+        },
+        {
+          "name": "Lo-Fi"
+        },
+        {
+          "name": "Shoegaze"
+        },
+        {
+          "name": "indie"
+        },
+        {
+          "name": "Pop, Rock, Alternatif et Indé"
+        }
+      ]
+    },
+    {
+      "name": "Pop",
+      "subgenres": [
+        {
+          "name": "Dance / Pop"
+        },
+        {
+          "name": "Electropop"
+        },
+        {
+          "name": "Pop"
+        },
+        {
+          "name": "Psychedelic Pop"
+        },
+        {
+          "name": "Synthpop"
+        },
+        {
+          "name": "Synthpop; electropop; electro"
+        },
+        {
+          "name": "synth-pop"
+        }
+      ]
+    },
+    {
+      "name": "Electronic",
+      "subgenres": [
+        {
+          "name": "Beat"
+        },
+        {
+          "name": "Big Beat"
+        },
+        {
+          "name": "Breakbeat"
+        },
+        {
+          "name": "Breakcore"
+        },
+        {
+          "name": "Breaks"
+        },
+        {
+          "name": "Dance"
+        },
+        {
+          "name": "Dance & Electronic"
+        },
+        {
+          "name": "Dance / Electronic"
+        },
+        {
+          "name": "Dance, Électronique"
+        },
+        {
+          "name": "Disco"
+        },
+        {
+          "name": "Dub Electronica"
+        },
+        {
+          "name": "Dubstep"
+        },
+        {
+          "name": "Electonic"
+        },
+        {
+          "name": "Electro"
+        },
+        {
+          "name": "Electromic"
+        },
+        {
+          "name": "Electronic"
+        },
+        {
+          "name": "Electronic/Dance"
+        },
+        {
+          "name": "Electronica"
+        },
+        {
+          "name": "Electronica & Dance"
+        },
+        {
+          "name": "Electronica/Dance"
+        },
+        {
+          "name": "Electronica/dance"
+        },
+        {
+          "name": "Electronica/pop"
+        },
+        {
+          "name": "Elektronic, Dream Pop"
+        },
+        {
+          "name": "Elektronisk & Dance"
+        },
+        {
+          "name": "Idm"
+        },
+        {
+          "name": "Industrial"
+        },
+        {
+          "name": "Leftfield"
+        },
+        {
+          "name": "Minimal Synth, EBM, Synthpop"
+        },
+        {
+          "name": "Trance"
+        },
+        {
+          "name": "dubstep"
+        },
+        {
+          "name": "electro"
+        },
+        {
+          "name": "electronic"
+        },
+        {
+          "name": "Électronique"
+        },
+        {
+          "name": "Électronique, Dance"
+        },
+        {
+          "name": "Танцевальная/электронная музыка"
+        },
+        {
+          "name": "Электроника"
+        },
+        {
+          "name": "Электронная музыка"
+        },
+        {
+          "name": "Electronic, Art Pop, Soul"
+        },
+        {
+          "name": "Electronic, Disco, Funk"
+        },
+        {
+          "name": "Electro, Techno/House",
+          "also": [
+            "Techno",
+            "House"
+          ]
+        },
+        {
+          "name": "Electro/Experimental/Indie Rock",
+          "also": [
+            "Experimental",
+            "Rock"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "House",
+      "subgenres": [
+        {
+          "name": "Deep House"
+        },
+        {
+          "name": "Deep house"
+        },
+        {
+          "name": "Electro House"
+        },
+        {
+          "name": "Electronic / House"
+        },
+        {
+          "name": "Euro-House"
+        },
+        {
+          "name": "House"
+        },
+        {
+          "name": "House, Deep House"
+        },
+        {
+          "name": "House, Experimental"
+        },
+        {
+          "name": "Minimal / Dancefloor"
+        },
+        {
+          "name": "Tech House"
+        },
+        {
+          "name": "Tech House, Minimal, Deep House"
+        },
+        {
+          "name": "Tech House/minimal"
+        },
+        {
+          "name": "Techhouse"
+        },
+        {
+          "name": "Techno House"
+        },
+        {
+          "name": "Хаус"
+        },
+        {
+          "name": "House/Techno/Downtempo/Experimental",
+          "also": [
+            "Techno",
+            "Ambient & Downtempo",
+            "Experimental"
+          ]
+        },
+        {
+          "name": "House/Techno/Minimal",
+          "also": [
+            "Techno"
+          ]
+        },
+        {
+          "name": "Techhouse / Techno",
+          "also": [
+            "Techno"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Techno",
+      "subgenres": [
+        {
+          "name": "Acid"
+        },
+        {
+          "name": "Abstract, Techno"
+        },
+        {
+          "name": "Electro Detroit"
+        },
+        {
+          "name": "Electronic-Minimal"
+        },
+        {
+          "name": "Minimal"
+        },
+        {
+          "name": "Minimal Techno"
+        },
+        {
+          "name": "Techno"
+        },
+        {
+          "name": "Techno/Electro"
+        },
+        {
+          "name": "Techno/Electro/Minimal"
+        },
+        {
+          "name": "Techno/Minimal"
+        },
+        {
+          "name": "Techno/House",
+          "also": [
+            "House"
+          ]
+        },
+        {
+          "name": "Techno/Minimal/Tech House/Ambient",
+          "also": [
+            "House",
+            "Ambient & Downtempo"
+          ]
+        },
+        {
+          "name": "Techno/electro/tech House",
+          "also": [
+            "House"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Drum & Bass",
+      "subgenres": [
+        {
+          "name": "Bass"
+        },
+        {
+          "name": "Drum & Bass"
+        },
+        {
+          "name": "Drum N' Bass/jungle"
+        },
+        {
+          "name": "Jungle"
+        }
+      ]
+    },
+    {
+      "name": "Ambient & Downtempo",
+      "subgenres": [
+        {
+          "name": "Ambient"
+        },
+        {
+          "name": "Ambient/New Age"
+        },
+        {
+          "name": "Ambientdub"
+        },
+        {
+          "name": "Chillout"
+        },
+        {
+          "name": "Dark Ambient/Drone/Dub Techno/Experimental"
+        },
+        {
+          "name": "Downtempo"
+        },
+        {
+          "name": "Newage"
+        },
+        {
+          "name": "Trip Hop"
+        },
+        {
+          "name": "Trip-Hop"
+        },
+        {
+          "name": "Trip-Hop, Downtempo"
+        }
+      ]
+    },
+    {
+      "name": "Jazz",
+      "subgenres": [
+        {
+          "name": "Abstract/Minimal/Avant-garde Jazz"
+        },
+        {
+          "name": "Contemporary Jazz"
+        },
+        {
+          "name": "Electronic Jazz"
+        },
+        {
+          "name": "Free Jazz & Avant-Garde"
+        },
+        {
+          "name": "Fusion"
+        },
+        {
+          "name": "Hi-Tech Jazz"
+        },
+        {
+          "name": "Jazz"
+        },
+        {
+          "name": "Jazz Pop"
+        },
+        {
+          "name": "Jazz vocal, Jazz"
+        },
+        {
+          "name": "Jazz, Electronic"
+        },
+        {
+          "name": "Jazz, Vocal Jazz"
+        },
+        {
+          "name": "Moderne jazz"
+        },
+        {
+          "name": "Vocal Jazz"
+        },
+        {
+          "name": "jazz"
+        },
+        {
+          "name": "Jazz+funk",
+          "also": [
+            "R&B, Soul & Funk"
+          ]
+        },
+        {
+          "name": "Jazz, Funk / Soul, Pop",
+          "also": [
+            "R&B, Soul & Funk",
+            "Pop"
+          ]
+        },
+        {
+          "name": "Jazz; R&B",
+          "also": [
+            "R&B, Soul & Funk"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Classical",
+      "subgenres": [
+        {
+          "name": "Classical"
+        },
+        {
+          "name": "Classique"
+        },
+        {
+          "name": "Klassiek"
+        },
+        {
+          "name": "Modern Classical"
+        },
+        {
+          "name": "Classical, pop, jazz",
+          "also": [
+            "Pop",
+            "Jazz"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blues",
+      "subgenres": [
+        {
+          "name": "Blues"
+        }
+      ]
+    },
+    {
+      "name": "Folk & Country",
+      "subgenres": [
+        {
+          "name": "Acoustic"
+        },
+        {
+          "name": "Country"
+        },
+        {
+          "name": "Folk"
+        }
+      ]
+    },
+    {
+      "name": "Reggae & Dub",
+      "subgenres": [
+        {
+          "name": "Dance Hall"
+        },
+        {
+          "name": "Dub"
+        },
+        {
+          "name": "Pop Reggae"
+        },
+        {
+          "name": "Reggae"
+        }
+      ]
+    },
+    {
+      "name": "Latin",
+      "subgenres": [
+        {
+          "name": "Latin"
+        },
+        {
+          "name": "Latin America"
+        },
+        {
+          "name": "Mexiko Pop"
+        },
+        {
+          "name": "Salsa"
+        }
+      ]
+    },
+    {
+      "name": "World",
+      "subgenres": [
+        {
+          "name": "Ethnic"
+        },
+        {
+          "name": "Wereldmuziek"
+        },
+        {
+          "name": "World"
+        }
+      ]
+    },
+    {
+      "name": "Soundtrack",
+      "subgenres": [
+        {
+          "name": "Film Soundtracks"
+        },
+        {
+          "name": "Soundtrack"
+        },
+        {
+          "name": "Television Soundtrack"
+        }
+      ]
+    },
+    {
+      "name": "Holiday",
+      "subgenres": [
+        {
+          "name": "Christmas"
+        },
+        {
+          "name": "Christmas Music"
+        },
+        {
+          "name": "Holiday"
+        }
+      ]
+    },
+    {
+      "name": "Spoken Word",
+      "subgenres": [
+        {
+          "name": "Hörbuch"
+        },
+        {
+          "name": "Interview"
+        },
+        {
+          "name": "Speech"
+        }
+      ]
+    },
+    {
+      "name": "Experimental",
+      "subgenres": [
+        {
+          "name": "Abstract"
+        },
+        {
+          "name": "Avantgarde"
+        },
+        {
+          "name": "Experimental"
+        }
+      ]
+    }
+  ]
+}

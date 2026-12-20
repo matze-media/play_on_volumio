@@ -1,0 +1,29 @@
+{
+  "name": "genre_groups",
+  "version": "1.0.0",
+  "description": "Group hundreds of library genres under configurable main genres for browse, play, and search.",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "author": "",
+  "license": "GPL-3.0",
+  "volumio_info": {
+    "prettyName": "Genre Groups",
+    "icon": "fa-tags",
+    "plugin_type": "music_service",
+    "architectures": ["amd64", "armhf", "arm"],
+    "os": ["buster", "bullseye", "bookworm"],
+    "details": "Maps library genres to main genres. Browsing or searching a main genre also finds its sub-genres.",
+    "changelog": "1.0.0 Group library genres under main genres for the Genres view, genre playback, and search."
+  },
+  "engines": {
+    "node": ">=14",
+    "volumio": ">=3"
+  },
+  "dependencies": {
+    "kew": "^0.7.0",
+    "mpd": "^1.3.0",
+    "v-conf": "^1.4.0"
+  }
+}

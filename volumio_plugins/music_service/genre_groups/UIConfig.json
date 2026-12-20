@@ -1,0 +1,114 @@
+{
+  "page": {
+    "label": "Genre Groups",
+    "description": "Group library genres under main genres. A search for a main genre also finds its sub-genres."
+  },
+  "sections": [
+    {
+      "id": "section_grouping",
+      "element": "section",
+      "label": "Grouping",
+      "icon": "fa-tags",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "music_service/genre_groups",
+        "method": "saveSettings"
+      },
+      "saveButton": {
+        "label": "Save",
+        "data": ["groupingEnabled", "showSubgenres"]
+      },
+      "content": [
+        {
+          "id": "groupingEnabled",
+          "element": "switch",
+          "label": "Use genre groups",
+          "doc": "Show main genres in Genres and search. Turn this off to restore the original genre list.",
+          "value": true
+        },
+        {
+          "id": "showSubgenres",
+          "element": "switch",
+          "label": "Show sub-genres under each main genre",
+          "doc": "List the library genres that belong to a main genre.",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "section_library",
+      "element": "section",
+      "label": "Library",
+      "icon": "fa-refresh",
+      "content": [
+        {
+          "id": "unmappedGenres",
+          "element": "input",
+          "type": "text",
+          "label": "Unmapped library genres",
+          "doc": "These library genres are shown under Other until they are added to a main genre.",
+          "value": "",
+          "readonly": true
+        },
+        {
+          "id": "scanLibrary",
+          "element": "button",
+          "label": "Scan library",
+          "onClick": {
+            "type": "controller",
+            "endpoint": "music_service/genre_groups",
+            "method": "scanLibrary",
+            "data": {}
+          }
+        },
+        {
+          "id": "addMainGenre",
+          "element": "button",
+          "label": "Add main genre",
+          "onClick": {
+            "type": "controller",
+            "endpoint": "music_service/genre_groups",
+            "method": "addMainGenre",
+            "data": {}
+          }
+        },
+        {
+          "id": "exportMapping",
+          "element": "button",
+          "label": "Export mapping",
+          "onClick": {
+            "type": "controller",
+            "endpoint": "music_service/genre_groups",
+            "method": "exportMapping",
+            "data": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "section_import",
+      "element": "section",
+      "label": "Import mapping",
+      "icon": "fa-upload",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "music_service/genre_groups",
+        "method": "importMapping"
+      },
+      "saveButton": {
+        "label": "Import",
+        "data": ["importJson"]
+      },
+      "content": [
+        {
+          "id": "importJson",
+          "element": "input",
+          "type": "text",
+          "label": "Mapping JSON",
+          "doc": "Paste an exported genre map. Other stays reserved for unmapped genres.",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}
