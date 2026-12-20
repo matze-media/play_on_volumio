@@ -20,7 +20,6 @@ A Chrome extension that adds **"Play on Volumio"** buttons to [albumoftheyear.or
 - **Volumio** running on your local network
 - **albumoftheyear.org** – Extension only works on this site
 - **Album Tools Volumio plugin** – Required for Similar Albums, Recently Added, popularity bars, and playback info (included in this repo). Popularity bars need plugin **1.3.1** or newer. Playback info needs plugin **1.3.2** or newer.
-- **Genre Groups Volumio plugin** – Optional. Groups library genres under main genres, so browsing or searching a main genre also finds its sub-genres (included in this repo).
 
 ## Installation
 
@@ -80,10 +79,6 @@ Then:
 3. Verify: `curl "http://localhost:3000/api/v1/pluginEndpoint?endpoint=recently_added_albums"`
 
 Full details, update instructions, and API reference: [volumio_plugins/user_interface/album_tools/README.md](volumio_plugins/user_interface/album_tools/README.md).
-
-### 3. Genre Groups plugin (optional)
-
-Genre Groups maps the library's genre tags onto main genres. Install it the same way as Album Tools, using `volumio_plugins/music_service/genre_groups` and the runtime folder `/data/plugins/music_service/genre_groups`. Enable **Plugins → Music Services → Genre Groups**. Details: [volumio_plugins/music_service/genre_groups/README.md](volumio_plugins/music_service/genre_groups/README.md).
 
 ## Configuration
 
